@@ -169,145 +169,144 @@ void main() {
     'countByUser (rodada "perfil individual como centro", pós-FASE 09)',
     () {
       test('delega direto ao datasource e repassa o valor', () async {
-        when(
-          () => datasource.countByUser('user-2'),
-        ).thenAnswer((_) async => 7);
+        when(() => datasource.countByUser('user-2')).thenAnswer((_) async => 7);
 
         final count = await repository.countByUser('user-2');
 
         expect(count, 7);
       });
 
-      test('erro do datasource propaga como ReviewRepositoryException', () async {
-        when(() => datasource.countByUser('user-2')).thenThrow(
-          const PostgrestException(message: 'erro inesperado'),
-        );
+      test(
+        'erro do datasource propaga como ReviewRepositoryException',
+        () async {
+          when(
+            () => datasource.countByUser('user-2'),
+          ).thenThrow(const PostgrestException(message: 'erro inesperado'));
 
-        expect(
-          () => repository.countByUser('user-2'),
-          throwsA(isA<ReviewRepositoryException>()),
-        );
-      });
+          expect(
+            () => repository.countByUser('user-2'),
+            throwsA(isA<ReviewRepositoryException>()),
+          );
+        },
+      );
     },
   );
 
   group(
     'listUserPhotos (rodada "perfil individual como centro", pós-FASE 09)',
     () {
+      test('agrega fotos de várias reviews, ignorando as sem foto', () async {
+        when(
+          () => datasource.listByUser('user-2', page: 1, limit: 20),
+        ).thenAnswer(
+          (_) async => [
+            _row(id: 'rv-1', photosCount: 2),
+            _row(id: 'rv-2', photosCount: 0),
+            _row(id: 'rv-3', photosCount: 1),
+          ],
+        );
+        when(() => datasource.listPhotoUrls('rv-1')).thenAnswer(
+          (_) async => ['https://x/rv-1/a.jpg', 'https://x/rv-1/b.jpg'],
+        );
+        when(
+          () => datasource.listPhotoUrls('rv-3'),
+        ).thenAnswer((_) async => ['https://x/rv-3/a.jpg']);
+
+        final photos = await repository.listUserPhotos('user-2');
+
+        expect(photos, [
+          'https://x/rv-1/a.jpg',
+          'https://x/rv-1/b.jpg',
+          'https://x/rv-3/a.jpg',
+        ]);
+        verifyNever(() => datasource.listPhotoUrls('rv-2'));
+      });
+
       test(
-        'agrega fotos de várias reviews, ignorando as sem foto',
+        'para no primeiro limit fotos, sem resolver reviews a mais',
         () async {
           when(
             () => datasource.listByUser('user-2', page: 1, limit: 20),
           ).thenAnswer(
             (_) async => [
               _row(id: 'rv-1', photosCount: 2),
-              _row(id: 'rv-2', photosCount: 0),
-              _row(id: 'rv-3', photosCount: 1),
+              _row(id: 'rv-2', photosCount: 2),
             ],
           );
           when(() => datasource.listPhotoUrls('rv-1')).thenAnswer(
             (_) async => ['https://x/rv-1/a.jpg', 'https://x/rv-1/b.jpg'],
           );
-          when(
-            () => datasource.listPhotoUrls('rv-3'),
-          ).thenAnswer((_) async => ['https://x/rv-3/a.jpg']);
 
-          final photos = await repository.listUserPhotos('user-2');
+          final photos = await repository.listUserPhotos('user-2', limit: 2);
 
-          expect(photos, [
-            'https://x/rv-1/a.jpg',
-            'https://x/rv-1/b.jpg',
-            'https://x/rv-3/a.jpg',
-          ]);
+          expect(photos, ['https://x/rv-1/a.jpg', 'https://x/rv-1/b.jpg']);
           verifyNever(() => datasource.listPhotoUrls('rv-2'));
         },
       );
 
-      test('para no primeiro limit fotos, sem resolver reviews a mais', () async {
-        when(
-          () => datasource.listByUser('user-2', page: 1, limit: 20),
-        ).thenAnswer(
-          (_) async => [
-            _row(id: 'rv-1', photosCount: 2),
-            _row(id: 'rv-2', photosCount: 2),
-          ],
-        );
-        when(() => datasource.listPhotoUrls('rv-1')).thenAnswer(
-          (_) async => ['https://x/rv-1/a.jpg', 'https://x/rv-1/b.jpg'],
-        );
+      test(
+        'erro do datasource propaga como ReviewRepositoryException',
+        () async {
+          when(
+            () => datasource.listByUser('user-2', page: 1, limit: 20),
+          ).thenThrow(const PostgrestException(message: 'erro inesperado'));
 
-        final photos = await repository.listUserPhotos('user-2', limit: 2);
-
-        expect(photos, ['https://x/rv-1/a.jpg', 'https://x/rv-1/b.jpg']);
-        verifyNever(() => datasource.listPhotoUrls('rv-2'));
-      });
-
-      test('erro do datasource propaga como ReviewRepositoryException', () async {
-        when(
-          () => datasource.listByUser('user-2', page: 1, limit: 20),
-        ).thenThrow(const PostgrestException(message: 'erro inesperado'));
-
-        expect(
-          () => repository.listUserPhotos('user-2'),
-          throwsA(isA<ReviewRepositoryException>()),
-        );
-      });
+          expect(
+            () => repository.listUserPhotos('user-2'),
+            throwsA(isA<ReviewRepositoryException>()),
+          );
+        },
+      );
     },
   );
 
-  group(
-    'listTopReviewers (rodada "perfil individual como centro", '
-    'pós-FASE 09, Item E)',
-    () {
-      test('mapeia as linhas do RPC e detecta próxima página pelo '
-          'limit+1 extra', () async {
-        when(
-          () => datasource.listTopReviewers(limit: 3, offset: 0),
-        ).thenAnswer(
-          (_) async => [
-            {'user_id': 'user-1', 'full_name': 'Ana', 'reviews_count': 10},
-            {'user_id': 'user-2', 'full_name': 'Bruno', 'reviews_count': 7},
-            {'user_id': 'user-3', 'full_name': null, 'reviews_count': 3},
-          ],
-        );
+  group('listTopReviewers (rodada "perfil individual como centro", '
+      'pós-FASE 09, Item E)', () {
+    test('mapeia as linhas do RPC e detecta próxima página pelo '
+        'limit+1 extra', () async {
+      when(() => datasource.listTopReviewers(limit: 3, offset: 0)).thenAnswer(
+        (_) async => [
+          {'user_id': 'user-1', 'full_name': 'Ana', 'reviews_count': 10},
+          {'user_id': 'user-2', 'full_name': 'Bruno', 'reviews_count': 7},
+          {'user_id': 'user-3', 'full_name': null, 'reviews_count': 3},
+        ],
+      );
 
-        final result = await repository.listTopReviewers(page: 1, limit: 2);
+      final result = await repository.listTopReviewers(page: 1, limit: 2);
 
-        expect(result.hasNextPage, isTrue);
-        expect(result.items, hasLength(2));
-        expect(result.items[0].userId, 'user-1');
-        expect(result.items[0].fullName, 'Ana');
-        expect(result.items[0].reviewsCount, 10);
-        expect(result.items[2 - 1].fullName, 'Bruno');
-      });
+      expect(result.hasNextPage, isTrue);
+      expect(result.items, hasLength(2));
+      expect(result.items[0].userId, 'user-1');
+      expect(result.items[0].fullName, 'Ana');
+      expect(result.items[0].reviewsCount, 10);
+      expect(result.items[2 - 1].fullName, 'Bruno');
+    });
 
-      test('página seguinte usa o offset correto', () async {
-        when(
-          () => datasource.listTopReviewers(limit: 21, offset: 20),
-        ).thenAnswer((_) async => []);
+    test('página seguinte usa o offset correto', () async {
+      when(
+        () => datasource.listTopReviewers(limit: 21, offset: 20),
+      ).thenAnswer((_) async => []);
 
-        final result = await repository.listTopReviewers(page: 2, limit: 20);
+      final result = await repository.listTopReviewers(page: 2, limit: 20);
 
-        expect(result.items, isEmpty);
-        expect(result.hasNextPage, isFalse);
-        verify(
-          () => datasource.listTopReviewers(limit: 21, offset: 20),
-        ).called(1);
-      });
+      expect(result.items, isEmpty);
+      expect(result.hasNextPage, isFalse);
+      verify(
+        () => datasource.listTopReviewers(limit: 21, offset: 20),
+      ).called(1);
+    });
 
-      test('erro do datasource propaga como ReviewRepositoryException', () async {
-        when(
-          () => datasource.listTopReviewers(limit: 21, offset: 0),
-        ).thenThrow(const PostgrestException(message: 'erro inesperado'));
+    test('erro do datasource propaga como ReviewRepositoryException', () async {
+      when(
+        () => datasource.listTopReviewers(limit: 21, offset: 0),
+      ).thenThrow(const PostgrestException(message: 'erro inesperado'));
 
-        expect(
-          () => repository.listTopReviewers(page: 1, limit: 20),
-          throwsA(isA<ReviewRepositoryException>()),
-        );
-      });
-    },
-  );
+      expect(
+        () => repository.listTopReviewers(page: 1, limit: 20),
+        throwsA(isA<ReviewRepositoryException>()),
+      );
+    });
+  });
 
   group('getById', () {
     test('resolve autor e restaurante para uma única review', () async {

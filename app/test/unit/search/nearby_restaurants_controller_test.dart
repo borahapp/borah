@@ -88,18 +88,21 @@ void main() {
     );
   });
 
-  test('serviço de localização desligado -> NearbyRestaurantsServiceDisabled', () async {
-    when(
-      () => locationService.getCurrentLocation(),
-    ).thenThrow(LocationServiceDisabledException());
+  test(
+    'serviço de localização desligado -> NearbyRestaurantsServiceDisabled',
+    () async {
+      when(
+        () => locationService.getCurrentLocation(),
+      ).thenThrow(LocationServiceDisabledException());
 
-    await container.read(nearbyRestaurantsControllerProvider.notifier).load();
+      await container.read(nearbyRestaurantsControllerProvider.notifier).load();
 
-    expect(
-      container.read(nearbyRestaurantsControllerProvider),
-      isA<NearbyRestaurantsServiceDisabled>(),
-    );
-  });
+      expect(
+        container.read(nearbyRestaurantsControllerProvider),
+        isA<NearbyRestaurantsServiceDisabled>(),
+      );
+    },
+  );
 
   test('permissão negada -> NearbyRestaurantsPermissionDenied', () async {
     when(

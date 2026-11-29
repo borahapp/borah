@@ -570,55 +570,38 @@ void main() {
     },
   );
 
-  testWidgets(
-    'sem nenhum restaurante local, "Buscar no Google Maps" continua '
-    'visível (rodada pós-FASE 09)',
-    (tester) async {
-      when(
-        () => followerRepository.searchProfiles(any(), page: 1, limit: 20),
-      ).thenAnswer(
-        (_) async => const PagedResult(
-          items: [],
-          page: 1,
-          limit: 20,
-          hasNextPage: false,
-        ),
-      );
-      when(
-        () => groupRepository.search(any(), page: 1, limit: 20),
-      ).thenAnswer(
-        (_) async => const PagedResult(
-          items: [],
-          page: 1,
-          limit: 20,
-          hasNextPage: false,
-        ),
-      );
-      when(() => restaurantRepository.search(any())).thenAnswer(
-        (_) async => const PagedResult(
-          items: [],
-          page: 1,
-          limit: 20,
-          hasNextPage: false,
-        ),
-      );
+  testWidgets('sem nenhum restaurante local, "Buscar no Google Maps" continua '
+      'visível (rodada pós-FASE 09)', (tester) async {
+    when(
+      () => followerRepository.searchProfiles(any(), page: 1, limit: 20),
+    ).thenAnswer(
+      (_) async =>
+          const PagedResult(items: [], page: 1, limit: 20, hasNextPage: false),
+    );
+    when(() => groupRepository.search(any(), page: 1, limit: 20)).thenAnswer(
+      (_) async =>
+          const PagedResult(items: [], page: 1, limit: 20, hasNextPage: false),
+    );
+    when(() => restaurantRepository.search(any())).thenAnswer(
+      (_) async =>
+          const PagedResult(items: [], page: 1, limit: 20, hasNextPage: false),
+    );
 
-      await tester.pumpWidget(
-        _wrap(
-          followerRepository,
-          groupRepository,
-          restaurantRepository,
-          discoveryRepository,
-        ),
-      );
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      _wrap(
+        followerRepository,
+        groupRepository,
+        restaurantRepository,
+        discoveryRepository,
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      await _submit(tester, 'restaurante-inexistente');
+    await _submit(tester, 'restaurante-inexistente');
 
-      expect(find.text('Nenhum restaurante encontrado.'), findsOneWidget);
-      expect(find.text('Buscar no Google Maps'), findsOneWidget);
-    },
-  );
+    expect(find.text('Nenhum restaurante encontrado.'), findsOneWidget);
+    expect(find.text('Buscar no Google Maps'), findsOneWidget);
+  });
 
   testWidgets('erro na busca mostra estado de erro com retry', (tester) async {
     when(
@@ -726,52 +709,49 @@ void main() {
       );
     });
 
-    testWidgets(
-      'permissão negada mostra mensagem com "Tentar novamente", que '
-      'rebusca a localização',
-      (tester) async {
-        final locationService = MockLocationService();
-        when(
-          () => locationService.getCurrentLocation(),
-        ).thenThrow(LocationPermissionDeniedException());
+    testWidgets('permissão negada mostra mensagem com "Tentar novamente", que '
+        'rebusca a localização', (tester) async {
+      final locationService = MockLocationService();
+      when(
+        () => locationService.getCurrentLocation(),
+      ).thenThrow(LocationPermissionDeniedException());
 
-        await tester.pumpWidget(
-          _wrap(
-            followerRepository,
-            groupRepository,
-            restaurantRepository,
-            discoveryRepository,
-            locationService: locationService,
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _wrap(
+          followerRepository,
+          groupRepository,
+          restaurantRepository,
+          discoveryRepository,
+          locationService: locationService,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(
-          find.text(
-            'Permita o acesso à localização para ver restaurantes perto '
-            'de você.',
-          ),
-          findsOneWidget,
-        );
+      expect(
+        find.text(
+          'Permita o acesso à localização para ver restaurantes perto '
+          'de você.',
+        ),
+        findsOneWidget,
+      );
 
-        when(() => locationService.getCurrentLocation()).thenAnswer(
-          (_) async =>
-              const LocationCoordinates(latitude: -23.5, longitude: -46.6),
-        );
-        when(
-          () => restaurantRepository.listNearby(
-            latitude: -23.5,
-            longitude: -46.6,
-            limit: 10,
-          ),
-        ).thenAnswer((_) async => [nearbyRestaurant()]);
+      when(() => locationService.getCurrentLocation()).thenAnswer(
+        (_) async =>
+            const LocationCoordinates(latitude: -23.5, longitude: -46.6),
+      );
+      when(
+        () => restaurantRepository.listNearby(
+          latitude: -23.5,
+          longitude: -46.6,
+          limit: 10,
+        ),
+      ).thenAnswer((_) async => [nearbyRestaurant()]);
 
-        await tester.tap(find.text('Tentar novamente'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
 
-        expect(find.text('Trattoria da Esquina'), findsOneWidget);
-      },
-    );
+      expect(find.text('Trattoria da Esquina'), findsOneWidget);
+    });
 
     testWidgets('serviço de localização desligado mostra mensagem própria', (
       tester,

@@ -294,103 +294,87 @@ void main() {
   });
 
   group('FASE 05 - invalidação do contador do sino', () {
-    test(
-      'markAsRead invalida unreadNotificationsCountProvider, forçando uma '
-      'nova contagem na próxima leitura',
-      () async {
-        final authedContainer = ProviderContainer(
-          overrides: [
-            notificationRepositoryProvider.overrideWithValue(repository),
-            currentUserIdProvider.overrideWithValue('user-1'),
-          ],
-        );
-        addTearDown(authedContainer.dispose);
+    test('markAsRead invalida unreadNotificationsCountProvider, forçando uma '
+        'nova contagem na próxima leitura', () async {
+      final authedContainer = ProviderContainer(
+        overrides: [
+          notificationRepositoryProvider.overrideWithValue(repository),
+          currentUserIdProvider.overrideWithValue('user-1'),
+        ],
+      );
+      addTearDown(authedContainer.dispose);
 
-        when(
-          () => repository.countUnread('user-1'),
-        ).thenAnswer((_) async => 3);
-        expect(
-          await authedContainer.read(unreadNotificationsCountProvider.future),
-          3,
-        );
+      when(() => repository.countUnread('user-1')).thenAnswer((_) async => 3);
+      expect(
+        await authedContainer.read(unreadNotificationsCountProvider.future),
+        3,
+      );
 
-        when(
-          () => repository.listForUser('user-1', page: 1, limit: 20),
-        ).thenAnswer(
-          (_) async => const PagedResult(
-            items: [],
-            page: 1,
-            limit: 20,
-            hasNextPage: false,
-          ),
-        );
-        when(() => repository.markAsRead('n-1')).thenAnswer((_) async {});
+      when(
+        () => repository.listForUser('user-1', page: 1, limit: 20),
+      ).thenAnswer(
+        (_) async => const PagedResult(
+          items: [],
+          page: 1,
+          limit: 20,
+          hasNextPage: false,
+        ),
+      );
+      when(() => repository.markAsRead('n-1')).thenAnswer((_) async {});
 
-        final notifier = authedContainer.read(
-          notificationsControllerProvider.notifier,
-        );
-        await notifier.loadForUser('user-1');
-        await notifier.markAsRead('n-1');
+      final notifier = authedContainer.read(
+        notificationsControllerProvider.notifier,
+      );
+      await notifier.loadForUser('user-1');
+      await notifier.markAsRead('n-1');
 
-        when(
-          () => repository.countUnread('user-1'),
-        ).thenAnswer((_) async => 2);
-        expect(
-          await authedContainer.read(unreadNotificationsCountProvider.future),
-          2,
-        );
-        verify(() => repository.countUnread('user-1')).called(2);
-      },
-    );
+      when(() => repository.countUnread('user-1')).thenAnswer((_) async => 2);
+      expect(
+        await authedContainer.read(unreadNotificationsCountProvider.future),
+        2,
+      );
+      verify(() => repository.countUnread('user-1')).called(2);
+    });
 
-    test(
-      'markAllAsRead invalida unreadNotificationsCountProvider',
-      () async {
-        final authedContainer = ProviderContainer(
-          overrides: [
-            notificationRepositoryProvider.overrideWithValue(repository),
-            currentUserIdProvider.overrideWithValue('user-1'),
-          ],
-        );
-        addTearDown(authedContainer.dispose);
+    test('markAllAsRead invalida unreadNotificationsCountProvider', () async {
+      final authedContainer = ProviderContainer(
+        overrides: [
+          notificationRepositoryProvider.overrideWithValue(repository),
+          currentUserIdProvider.overrideWithValue('user-1'),
+        ],
+      );
+      addTearDown(authedContainer.dispose);
 
-        when(
-          () => repository.countUnread('user-1'),
-        ).thenAnswer((_) async => 5);
-        expect(
-          await authedContainer.read(unreadNotificationsCountProvider.future),
-          5,
-        );
+      when(() => repository.countUnread('user-1')).thenAnswer((_) async => 5);
+      expect(
+        await authedContainer.read(unreadNotificationsCountProvider.future),
+        5,
+      );
 
-        when(
-          () => repository.listForUser('user-1', page: 1, limit: 20),
-        ).thenAnswer(
-          (_) async => const PagedResult(
-            items: [],
-            page: 1,
-            limit: 20,
-            hasNextPage: false,
-          ),
-        );
-        when(
-          () => repository.markAllAsRead('user-1'),
-        ).thenAnswer((_) async {});
+      when(
+        () => repository.listForUser('user-1', page: 1, limit: 20),
+      ).thenAnswer(
+        (_) async => const PagedResult(
+          items: [],
+          page: 1,
+          limit: 20,
+          hasNextPage: false,
+        ),
+      );
+      when(() => repository.markAllAsRead('user-1')).thenAnswer((_) async {});
 
-        final notifier = authedContainer.read(
-          notificationsControllerProvider.notifier,
-        );
-        await notifier.loadForUser('user-1');
-        await notifier.markAllAsRead();
+      final notifier = authedContainer.read(
+        notificationsControllerProvider.notifier,
+      );
+      await notifier.loadForUser('user-1');
+      await notifier.markAllAsRead();
 
-        when(
-          () => repository.countUnread('user-1'),
-        ).thenAnswer((_) async => 0);
-        expect(
-          await authedContainer.read(unreadNotificationsCountProvider.future),
-          0,
-        );
-        verify(() => repository.countUnread('user-1')).called(2);
-      },
-    );
+      when(() => repository.countUnread('user-1')).thenAnswer((_) async => 0);
+      expect(
+        await authedContainer.read(unreadNotificationsCountProvider.future),
+        0,
+      );
+      verify(() => repository.countUnread('user-1')).called(2);
+    });
   });
 }

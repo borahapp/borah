@@ -106,9 +106,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             Align(
               alignment: Alignment.topRight,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: AppTextButton(label: 'Pular', onPressed: _finish),
               ),
             ),
@@ -122,9 +120,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: AppSpacing.lg,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
@@ -196,7 +192,10 @@ class _OnboardingSlideView extends StatelessWidget {
             curve: AppMotion.emphasized,
             builder: (context, value, child) => Opacity(
               opacity: value,
-              child: Transform.scale(scale: 0.85 + (0.15 * value), child: child),
+              child: Transform.scale(
+                scale: 0.85 + (0.15 * value),
+                child: child,
+              ),
             ),
             child: Container(
               width: 180,

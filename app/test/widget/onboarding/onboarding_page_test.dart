@@ -26,10 +26,7 @@ Widget _wrap(_TrackingAuthController controller) {
   final router = GoRouter(
     initialLocation: '/onboarding',
     routes: [
-      GoRoute(
-        path: '/onboarding',
-        builder: (_, _) => const OnboardingPage(),
-      ),
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
       GoRoute(
         path: '/home',
         builder: (_, _) => const Scaffold(body: Text('Home Page')),

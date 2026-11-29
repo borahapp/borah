@@ -196,39 +196,29 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Onboarding (rodada "visual mais moderno/tutorial"): cadastro '
-    'recém-feito (justSignedUp) numa rota de auth redireciona para '
-    '/onboarding, não direto para /home',
-    (tester) async {
-      final container = ProviderContainer(
-        overrides: [
-          authControllerProvider.overrideWith(
-            _FakeJustSignedUpController.new,
-          ),
-          locationServiceProvider.overrideWithValue(
-            _FakeDeniedLocationService(),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+  testWidgets('Onboarding (rodada "visual mais moderno/tutorial"): cadastro '
+      'recém-feito (justSignedUp) numa rota de auth redireciona para '
+      '/onboarding, não direto para /home', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        authControllerProvider.overrideWith(_FakeJustSignedUpController.new),
+        locationServiceProvider.overrideWithValue(_FakeDeniedLocationService()),
+      ],
+    );
+    addTearDown(container.dispose);
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const BorahApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const BorahApp()),
+    );
+    await tester.pumpAndSettle();
 
-      container.read(appRouterProvider).go('/signup');
-      await tester.pumpAndSettle();
+    container.read(appRouterProvider).go('/signup');
+    await tester.pumpAndSettle();
 
-      expect(
-        find.text('Avalie cada restaurante que você visitar'),
-        findsOneWidget,
-      );
-      expect(find.text('Criar conta'), findsNothing);
-    },
-  );
+    expect(
+      find.text('Avalie cada restaurante que você visitar'),
+      findsOneWidget,
+    );
+    expect(find.text('Criar conta'), findsNothing);
+  });
 }

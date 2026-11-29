@@ -71,7 +71,9 @@ class _PublicProfilePageState extends ConsumerState<PublicProfilePage> {
     final isOwnProfile = currentUserId == widget.userId;
     // Rodada "perfil individual como centro" (pós-FASE 09).
     final reviewsCount =
-        ref.watch(publicProfileReviewsCountProvider(widget.userId)).valueOrNull ??
+        ref
+            .watch(publicProfileReviewsCountProvider(widget.userId))
+            .valueOrNull ??
         0;
     final photos =
         ref.watch(publicProfilePhotosProvider(widget.userId)).valueOrNull ??

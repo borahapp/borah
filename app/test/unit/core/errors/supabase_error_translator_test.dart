@@ -140,7 +140,8 @@ void main() {
         'em português (mesmo tratamento de translateAuthError)', () {
       final message = SupabaseErrorTranslator.translatePostgrestError(
         const PostgrestException(
-          message: 'ClientException: Failed to fetch, uri=https://x.'
+          message:
+              'ClientException: Failed to fetch, uri=https://x.'
               'supabase.co/rest/v1/reviews',
         ),
       );

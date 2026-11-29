@@ -50,6 +50,9 @@ void main() {
       find.byType(BorahPhotoViewer),
     );
     expect(viewer.initialIndex, 1);
-    expect(viewer.imageUrls, ['https://x/photo-1.jpg', 'https://x/photo-2.jpg']);
+    expect(viewer.imageUrls, [
+      'https://x/photo-1.jpg',
+      'https://x/photo-2.jpg',
+    ]);
   });
 }

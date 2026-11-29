@@ -171,9 +171,15 @@ class _RankingsPageState extends ConsumerState<RankingsPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Filtros', style: Theme.of(sheetContext).textTheme.titleLarge),
+              Text(
+                'Filtros',
+                style: Theme.of(sheetContext).textTheme.titleLarge,
+              ),
               const SizedBox(height: AppSpacing.lg),
-              AppTextField(controller: _cityController, label: 'Cidade (opcional)'),
+              AppTextField(
+                controller: _cityController,
+                label: 'Cidade (opcional)',
+              ),
               const SizedBox(height: AppSpacing.md),
               AppTextField(
                 controller: _stateController,

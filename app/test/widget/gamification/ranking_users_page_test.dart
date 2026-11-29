@@ -66,9 +66,7 @@ void main() {
   });
 
   testWidgets('mostra as 3 abas: Global, Amigos e Avaliadores (rodada '
-      '"perfil individual como centro", pós-FASE 09, Item E)', (
-    tester,
-  ) async {
+      '"perfil individual como centro", pós-FASE 09, Item E)', (tester) async {
     await tester.pumpWidget(_wrap(gamificationRepository, reviewRepository));
     await tester.pumpAndSettle();
 
@@ -118,8 +116,12 @@ void main() {
       when(
         () => reviewRepository.listTopReviewers(page: 1, limit: 20),
       ).thenAnswer(
-        (_) async =>
-            const PagedResult(items: [], page: 1, limit: 20, hasNextPage: false),
+        (_) async => const PagedResult(
+          items: [],
+          page: 1,
+          limit: 20,
+          hasNextPage: false,
+        ),
       );
 
       await tester.pumpWidget(_wrap(gamificationRepository, reviewRepository));
@@ -137,8 +139,12 @@ void main() {
       when(
         () => reviewRepository.listTopReviewers(page: 1, limit: 20),
       ).thenAnswer(
-        (_) async =>
-            const PagedResult(items: [], page: 1, limit: 20, hasNextPage: false),
+        (_) async => const PagedResult(
+          items: [],
+          page: 1,
+          limit: 20,
+          hasNextPage: false,
+        ),
       );
 
       await tester.pumpWidget(_wrap(gamificationRepository, reviewRepository));

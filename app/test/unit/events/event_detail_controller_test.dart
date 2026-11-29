@@ -231,65 +231,48 @@ void main() {
       expect(analyticsService.trackedEvents, isEmpty);
     });
 
-    test(
-      'durante um confirm em andamento, pendingAttendanceId fica '
-      'preenchido e volta a null ao concluir',
-      () async {
-        when(
-          () => repository.getById('e-1'),
-        ).thenAnswer((_) async => _details());
-        final completer = Completer<void>();
-        when(
-          () => repository.confirmAttendance('a-1'),
-        ).thenAnswer((_) => completer.future);
+    test('durante um confirm em andamento, pendingAttendanceId fica '
+        'preenchido e volta a null ao concluir', () async {
+      when(() => repository.getById('e-1')).thenAnswer((_) async => _details());
+      final completer = Completer<void>();
+      when(
+        () => repository.confirmAttendance('a-1'),
+      ).thenAnswer((_) => completer.future);
 
-        final notifier = container.read(
-          eventDetailControllerProvider.notifier,
-        );
-        await notifier.load('e-1', 'g-1');
+      final notifier = container.read(eventDetailControllerProvider.notifier);
+      await notifier.load('e-1', 'g-1');
 
-        final pending = notifier.confirm('a-1');
-        final duringCall = container.read(eventDetailControllerProvider);
-        expect(
-          (duringCall as EventDetailLoaded).pendingAttendanceId,
-          'a-1',
-        );
+      final pending = notifier.confirm('a-1');
+      final duringCall = container.read(eventDetailControllerProvider);
+      expect((duringCall as EventDetailLoaded).pendingAttendanceId, 'a-1');
 
-        completer.complete();
-        await pending;
+      completer.complete();
+      await pending;
 
-        final afterCall = container.read(eventDetailControllerProvider);
-        expect((afterCall as EventDetailLoaded).pendingAttendanceId, isNull);
-      },
-    );
+      final afterCall = container.read(eventDetailControllerProvider);
+      expect((afterCall as EventDetailLoaded).pendingAttendanceId, isNull);
+    });
 
-    test(
-      'confirm chamado 2 vezes antes do primeiro completar -> chama o '
-      'repository só 1 vez (proteção contra duplo toque)',
-      () async {
-        when(
-          () => repository.getById('e-1'),
-        ).thenAnswer((_) async => _details());
-        final completer = Completer<void>();
-        when(
-          () => repository.confirmAttendance('a-1'),
-        ).thenAnswer((_) => completer.future);
+    test('confirm chamado 2 vezes antes do primeiro completar -> chama o '
+        'repository só 1 vez (proteção contra duplo toque)', () async {
+      when(() => repository.getById('e-1')).thenAnswer((_) async => _details());
+      final completer = Completer<void>();
+      when(
+        () => repository.confirmAttendance('a-1'),
+      ).thenAnswer((_) => completer.future);
 
-        final notifier = container.read(
-          eventDetailControllerProvider.notifier,
-        );
-        await notifier.load('e-1', 'g-1');
+      final notifier = container.read(eventDetailControllerProvider.notifier);
+      await notifier.load('e-1', 'g-1');
 
-        final first = notifier.confirm('a-1');
-        final second = notifier.confirm('a-1');
+      final first = notifier.confirm('a-1');
+      final second = notifier.confirm('a-1');
 
-        completer.complete();
-        await first;
-        await second;
+      completer.complete();
+      await first;
+      await second;
 
-        verify(() => repository.confirmAttendance('a-1')).called(1);
-      },
-    );
+      verify(() => repository.confirmAttendance('a-1')).called(1);
+    });
 
     group('analytics (FASE 08)', () {
       test(
@@ -322,9 +305,7 @@ void main() {
           const EventRepositoryException('Não foi possível confirmar.'),
         );
 
-        final notifier = container.read(
-          eventDetailControllerProvider.notifier,
-        );
+        final notifier = container.read(eventDetailControllerProvider.notifier);
         await notifier.load('e-1', 'g-1');
         await notifier.confirm('a-1');
 
@@ -368,33 +349,26 @@ void main() {
       expect(analyticsService.trackedEvents, isEmpty);
     });
 
-    test(
-      'decline chamado 2 vezes antes do primeiro completar -> chama o '
-      'repository só 1 vez (proteção contra duplo toque)',
-      () async {
-        when(
-          () => repository.getById('e-1'),
-        ).thenAnswer((_) async => _details());
-        final completer = Completer<void>();
-        when(
-          () => repository.declineAttendance('a-1'),
-        ).thenAnswer((_) => completer.future);
+    test('decline chamado 2 vezes antes do primeiro completar -> chama o '
+        'repository só 1 vez (proteção contra duplo toque)', () async {
+      when(() => repository.getById('e-1')).thenAnswer((_) async => _details());
+      final completer = Completer<void>();
+      when(
+        () => repository.declineAttendance('a-1'),
+      ).thenAnswer((_) => completer.future);
 
-        final notifier = container.read(
-          eventDetailControllerProvider.notifier,
-        );
-        await notifier.load('e-1', 'g-1');
+      final notifier = container.read(eventDetailControllerProvider.notifier);
+      await notifier.load('e-1', 'g-1');
 
-        final first = notifier.decline('a-1');
-        final second = notifier.decline('a-1');
+      final first = notifier.decline('a-1');
+      final second = notifier.decline('a-1');
 
-        completer.complete();
-        await first;
-        await second;
+      completer.complete();
+      await first;
+      await second;
 
-        verify(() => repository.declineAttendance('a-1')).called(1);
-      },
-    );
+      verify(() => repository.declineAttendance('a-1')).called(1);
+    });
 
     test(
       'confirm chamado enquanto um decline está em andamento (mesma '
@@ -408,9 +382,7 @@ void main() {
           () => repository.declineAttendance('a-1'),
         ).thenAnswer((_) => completer.future);
 
-        final notifier = container.read(
-          eventDetailControllerProvider.notifier,
-        );
+        final notifier = container.read(eventDetailControllerProvider.notifier);
         await notifier.load('e-1', 'g-1');
 
         final decline = notifier.decline('a-1');
@@ -456,9 +428,7 @@ void main() {
           () => repository.declineAttendance('a-1'),
         ).thenThrow(Exception('erro de rede'));
 
-        final notifier = container.read(
-          eventDetailControllerProvider.notifier,
-        );
+        final notifier = container.read(eventDetailControllerProvider.notifier);
         await notifier.load('e-1', 'g-1');
         await notifier.decline('a-1');
 
@@ -507,33 +477,24 @@ void main() {
       expect(status.canManage, isTrue);
     });
 
-    test(
-      'cancel chamado 2 vezes antes do primeiro completar -> chama o '
-      'repository só 1 vez (proteção contra duplo toque)',
-      () async {
-        when(
-          () => repository.getById('e-1'),
-        ).thenAnswer((_) async => _details());
-        final completer = Completer<void>();
-        when(
-          () => repository.cancel('e-1'),
-        ).thenAnswer((_) => completer.future);
+    test('cancel chamado 2 vezes antes do primeiro completar -> chama o '
+        'repository só 1 vez (proteção contra duplo toque)', () async {
+      when(() => repository.getById('e-1')).thenAnswer((_) async => _details());
+      final completer = Completer<void>();
+      when(() => repository.cancel('e-1')).thenAnswer((_) => completer.future);
 
-        final notifier = container.read(
-          eventDetailControllerProvider.notifier,
-        );
-        await notifier.load('e-1', 'g-1');
+      final notifier = container.read(eventDetailControllerProvider.notifier);
+      await notifier.load('e-1', 'g-1');
 
-        final first = notifier.cancel('e-1');
-        final second = notifier.cancel('e-1');
+      final first = notifier.cancel('e-1');
+      final second = notifier.cancel('e-1');
 
-        completer.complete();
-        await first;
-        await second;
+      completer.complete();
+      await first;
+      await second;
 
-        verify(() => repository.cancel('e-1')).called(1);
-      },
-    );
+      verify(() => repository.cancel('e-1')).called(1);
+    });
   });
 
   group('reschedule', () {

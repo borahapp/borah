@@ -57,8 +57,12 @@ void main() {
         limit: 20,
       ),
     ).thenAnswer(
-      (_) async =>
-          PagedResult(items: [_ranked()], page: 1, limit: 20, hasNextPage: false),
+      (_) async => PagedResult(
+        items: [_ranked()],
+        page: 1,
+        limit: 20,
+        hasNextPage: false,
+      ),
     );
 
     await container.read(rankingsControllerProvider.notifier).load();
@@ -80,8 +84,12 @@ void main() {
         limit: 20,
       ),
     ).thenAnswer(
-      (_) async =>
-          PagedResult(items: [_ranked()], page: 1, limit: 20, hasNextPage: false),
+      (_) async => PagedResult(
+        items: [_ranked()],
+        page: 1,
+        limit: 20,
+        hasNextPage: false,
+      ),
     );
 
     await container
@@ -105,8 +113,12 @@ void main() {
         limit: 20,
       ),
     ).thenAnswer(
-      (_) async =>
-          PagedResult(items: [_ranked()], page: 1, limit: 20, hasNextPage: false),
+      (_) async => PagedResult(
+        items: [_ranked()],
+        page: 1,
+        limit: 20,
+        hasNextPage: false,
+      ),
     );
 
     await container
@@ -218,8 +230,12 @@ void main() {
         limit: 20,
       ),
     ).thenAnswer(
-      (_) async =>
-          PagedResult(items: [_ranked()], page: 1, limit: 20, hasNextPage: true),
+      (_) async => PagedResult(
+        items: [_ranked()],
+        page: 1,
+        limit: 20,
+        hasNextPage: true,
+      ),
     );
     when(
       () => repository.list(
@@ -267,8 +283,12 @@ void main() {
         limit: 20,
       ),
     ).thenAnswer(
-      (_) async =>
-          PagedResult(items: [_ranked()], page: 1, limit: 20, hasNextPage: true),
+      (_) async => PagedResult(
+        items: [_ranked()],
+        page: 1,
+        limit: 20,
+        hasNextPage: true,
+      ),
     );
     when(
       () => repository.list(
@@ -290,10 +310,9 @@ void main() {
 
     final status = container.read(rankingsControllerProvider);
     expect(status, isA<RankingsLoaded>());
-    expect(
-      (status as RankingsLoaded).result.items.map((r) => r.restaurantId),
-      ['r-1'],
-    );
+    expect((status as RankingsLoaded).result.items.map((r) => r.restaurantId), [
+      'r-1',
+    ]);
   });
 
   test('concorrência entre loadNextPage e um novo load (troca de escopo): a '
@@ -312,8 +331,12 @@ void main() {
         limit: 20,
       ),
     ).thenAnswer(
-      (_) async =>
-          PagedResult(items: [_ranked()], page: 1, limit: 20, hasNextPage: true),
+      (_) async => PagedResult(
+        items: [_ranked()],
+        page: 1,
+        limit: 20,
+        hasNextPage: true,
+      ),
     );
 
     final notifier = container.read(rankingsControllerProvider.notifier);

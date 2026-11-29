@@ -443,51 +443,46 @@ void main() {
     },
   );
 
-  testWidgets(
-    'muitos grupos (conta com 8+ grupos) -> bottom sheet "Escolha o '
-    'grupo" rola em vez de estourar a tela (achado real, verificação '
-    'manual contra conta com 6 grupos)',
-    (tester) async {
-      when(() => groupRepository.listMine()).thenAnswer(
-        (_) async => List.generate(
-          8,
-          (i) => _group(id: 'g-$i', name: 'Grupo $i'),
-        ),
-      );
+  testWidgets('muitos grupos (conta com 8+ grupos) -> bottom sheet "Escolha o '
+      'grupo" rola em vez de estourar a tela (achado real, verificação '
+      'manual contra conta com 6 grupos)', (tester) async {
+    when(() => groupRepository.listMine()).thenAnswer(
+      (_) async =>
+          List.generate(8, (i) => _group(id: 'g-$i', name: 'Grupo $i')),
+    );
 
-      // Tamanho próximo do que expôs o bug na verificação manual (celular
-      // comum) - num viewport grande o suficiente, o Column antigo não
-      // estourava, então o teste não pegaria a regressão.
-      tester.view.physicalSize = const Size(375, 812);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    // Tamanho próximo do que expôs o bug na verificação manual (celular
+    // comum) - num viewport grande o suficiente, o Column antigo não
+    // estourava, então o teste não pegaria a regressão.
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(wrap());
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(wrap());
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Criar novo rolê'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Criar novo rolê'));
+    await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
+    expect(tester.takeException(), isNull);
 
-      final sheet = find.byType(BottomSheet);
-      expect(sheet, findsOneWidget);
-      // O último grupo só fica visível depois de rolar a lista dentro do
-      // sheet - confirma que a rolagem funciona de verdade, não só que a
-      // tela não quebrou.
-      await tester.dragUntilVisible(
-        find.descendant(of: sheet, matching: find.text('Grupo 7')),
-        find.descendant(of: sheet, matching: find.byType(SingleChildScrollView)),
-        const Offset(0, -100),
-      );
-      expect(
-        find.descendant(of: sheet, matching: find.text('Grupo 7')),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
+    final sheet = find.byType(BottomSheet);
+    expect(sheet, findsOneWidget);
+    // O último grupo só fica visível depois de rolar a lista dentro do
+    // sheet - confirma que a rolagem funciona de verdade, não só que a
+    // tela não quebrou.
+    await tester.dragUntilVisible(
+      find.descendant(of: sheet, matching: find.text('Grupo 7')),
+      find.descendant(of: sheet, matching: find.byType(SingleChildScrollView)),
+      const Offset(0, -100),
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Grupo 7')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('tocar no card do próximo rolê abre o detalhe correto do rolê', (
     tester,
@@ -619,56 +614,51 @@ void main() {
     );
   });
 
-  group(
-    'banner de avaliações (rodada "perfil individual como centro", '
-    'pós-FASE 09)',
-    () {
-      testWidgets('mostra a quantidade de restaurantes avaliados', (
-        tester,
-      ) async {
-        when(() => groupRepository.listMine()).thenAnswer((_) async => []);
-        when(
-          () => reviewRepository.countByUser('user-1'),
-        ).thenAnswer((_) async => 5);
+  group('banner de avaliações (rodada "perfil individual como centro", '
+      'pós-FASE 09)', () {
+    testWidgets('mostra a quantidade de restaurantes avaliados', (
+      tester,
+    ) async {
+      when(() => groupRepository.listMine()).thenAnswer((_) async => []);
+      when(
+        () => reviewRepository.countByUser('user-1'),
+      ).thenAnswer((_) async => 5);
 
-        await tester.pumpWidget(wrap());
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
 
-        expect(find.text('Você já avaliou 5 restaurantes'), findsOneWidget);
-      });
+      expect(find.text('Você já avaliou 5 restaurantes'), findsOneWidget);
+    });
 
-      testWidgets('com exatamente 1 restaurante, usa o singular', (
-        tester,
-      ) async {
-        when(() => groupRepository.listMine()).thenAnswer((_) async => []);
-        when(
-          () => reviewRepository.countByUser('user-1'),
-        ).thenAnswer((_) async => 1);
+    testWidgets('com exatamente 1 restaurante, usa o singular', (tester) async {
+      when(() => groupRepository.listMine()).thenAnswer((_) async => []);
+      when(
+        () => reviewRepository.countByUser('user-1'),
+      ).thenAnswer((_) async => 1);
 
-        await tester.pumpWidget(wrap());
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
 
-        expect(find.text('Você já avaliou 1 restaurante'), findsOneWidget);
-      });
+      expect(find.text('Você já avaliou 1 restaurante'), findsOneWidget);
+    });
 
-      testWidgets('tocar no banner navega para o próprio perfil público', (
-        tester,
-      ) async {
-        when(() => groupRepository.listMine()).thenAnswer((_) async => []);
-        when(
-          () => reviewRepository.countByUser('user-1'),
-        ).thenAnswer((_) async => 5);
+    testWidgets('tocar no banner navega para o próprio perfil público', (
+      tester,
+    ) async {
+      when(() => groupRepository.listMine()).thenAnswer((_) async => []);
+      when(
+        () => reviewRepository.countByUser('user-1'),
+      ).thenAnswer((_) async => 5);
 
-        await tester.pumpWidget(wrap());
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Você já avaliou 5 restaurantes'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Você já avaliou 5 restaurantes'));
+      await tester.pumpAndSettle();
 
-        expect(find.text('Public Profile Page user-1'), findsOneWidget);
-      });
-    },
-  );
+      expect(find.text('Public Profile Page user-1'), findsOneWidget);
+    });
+  });
 
   group('FASE 05 - sino de notificações', () {
     testWidgets('sem notificações não lidas, o sino aparece sem badge', (
@@ -731,9 +721,9 @@ void main() {
       'erro ao carregar a contagem não esconde o sino nem quebra a Home',
       (tester) async {
         when(() => groupRepository.listMine()).thenAnswer((_) async => []);
-        when(() => notificationRepository.countUnread('user-1')).thenThrow(
-          const NotificationRepositoryException('Falha ao contar.'),
-        );
+        when(
+          () => notificationRepository.countUnread('user-1'),
+        ).thenThrow(const NotificationRepositoryException('Falha ao contar.'));
 
         await tester.pumpWidget(wrap());
         await tester.pumpAndSettle();

@@ -189,8 +189,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   onLoadMoreGroups: () => ref
                       .read(featuredGroupsControllerProvider.notifier)
                       .loadMore(),
-                  onRetryNearby: () =>
-                      ref.read(nearbyRestaurantsControllerProvider.notifier).load(),
+                  onRetryNearby: () => ref
+                      .read(nearbyRestaurantsControllerProvider.notifier)
+                      .load(),
                   onOpenGroup: _openGroup,
                 ),
                 SearchLoading() => const LoadingScreen(
@@ -384,7 +385,10 @@ class _ExploreView extends StatelessWidget {
 /// mostra uma mensagem explicando o porquê e um botão para tentar de
 /// novo (ex.: depois de ativar o GPS/permitir no navegador).
 class _NearbyRestaurantsSection extends StatelessWidget {
-  const _NearbyRestaurantsSection({required this.status, required this.onRetry});
+  const _NearbyRestaurantsSection({
+    required this.status,
+    required this.onRetry,
+  });
 
   final NearbyRestaurantsStatus status;
   final VoidCallback onRetry;
@@ -392,8 +396,7 @@ class _NearbyRestaurantsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (status) {
-      NearbyRestaurantsInitial() ||
-      NearbyRestaurantsLoading() => const Padding(
+      NearbyRestaurantsInitial() || NearbyRestaurantsLoading() => const Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
         child: Center(
           key: ValueKey('nearby-loading'),
@@ -410,13 +413,15 @@ class _NearbyRestaurantsSection extends StatelessWidget {
       ),
       NearbyRestaurantsServiceDisabled() => _NearbyRetry(
         key: const ValueKey('nearby-service-disabled'),
-        message: 'Ative a localização do seu dispositivo para ver '
+        message:
+            'Ative a localização do seu dispositivo para ver '
             'restaurantes perto de você.',
         onRetry: onRetry,
       ),
       NearbyRestaurantsPermissionDenied() => _NearbyRetry(
         key: const ValueKey('nearby-permission-denied'),
-        message: 'Permita o acesso à localização para ver restaurantes '
+        message:
+            'Permita o acesso à localização para ver restaurantes '
             'perto de você.',
         onRetry: onRetry,
       ),

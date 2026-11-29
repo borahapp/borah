@@ -19,9 +19,7 @@ void main() {
 
   group('FASE 05 - countUnread', () {
     test('repassa a contagem do datasource para o usuário correto', () async {
-      when(
-        () => datasource.countUnread('user-1'),
-      ).thenAnswer((_) async => 7);
+      when(() => datasource.countUnread('user-1')).thenAnswer((_) async => 7);
 
       final count = await repository.countUnread('user-1');
 
@@ -30,28 +28,23 @@ void main() {
     });
 
     test('zero notificações não lidas retorna 0, não null nem erro', () async {
-      when(
-        () => datasource.countUnread('user-2'),
-      ).thenAnswer((_) async => 0);
+      when(() => datasource.countUnread('user-2')).thenAnswer((_) async => 0);
 
       final count = await repository.countUnread('user-2');
 
       expect(count, 0);
     });
 
-    test(
-      'falha do PostgREST é traduzida em NotificationRepositoryException, '
-      'mesmo padrão dos demais métodos deste repositório',
-      () async {
-        when(() => datasource.countUnread('user-1')).thenThrow(
-          const PostgrestException(message: 'falhou'),
-        );
+    test('falha do PostgREST é traduzida em NotificationRepositoryException, '
+        'mesmo padrão dos demais métodos deste repositório', () async {
+      when(
+        () => datasource.countUnread('user-1'),
+      ).thenThrow(const PostgrestException(message: 'falhou'));
 
-        expect(
-          () => repository.countUnread('user-1'),
-          throwsA(isA<NotificationRepositoryException>()),
-        );
-      },
-    );
+      expect(
+        () => repository.countUnread('user-1'),
+        throwsA(isA<NotificationRepositoryException>()),
+      );
+    });
   });
 }

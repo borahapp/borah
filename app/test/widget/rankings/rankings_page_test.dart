@@ -67,17 +67,17 @@ void main() {
         limit: 20,
       ),
     ).thenAnswer(
-      (_) async =>
-          PagedResult(items: [_ranked()], page: 1, limit: 20, hasNextPage: false),
+      (_) async => PagedResult(
+        items: [_ranked()],
+        page: 1,
+        limit: 20,
+        hasNextPage: false,
+      ),
     );
-    when(
-      () => groupRepository.listMine(),
-    ).thenAnswer((_) async => []);
+    when(() => groupRepository.listMine()).thenAnswer((_) async => []);
   });
 
-  testWidgets('mostra os 3 segmentos: Global, Pessoal e Grupo', (
-    tester,
-  ) async {
+  testWidgets('mostra os 3 segmentos: Global, Pessoal e Grupo', (tester) async {
     await tester.pumpWidget(_wrap(rankingRepository, groupRepository));
     await tester.pumpAndSettle();
 

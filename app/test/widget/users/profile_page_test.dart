@@ -141,7 +141,9 @@ void main() {
   testWidgets('mostra username e contadores de seguidores/seguindo', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrap(profileRepository, gamificationRepository, reviewRepository));
+    await tester.pumpWidget(
+      _wrap(profileRepository, gamificationRepository, reviewRepository),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('@anasilva'), findsOneWidget);
@@ -179,62 +181,58 @@ void main() {
       expect(find.text('1 avaliação'), findsOneWidget);
     });
 
-    testWidgets(
-      'tocar no contador navega para o próprio perfil público (lista '
-      'completa de avaliações)',
-      (tester) async {
-        when(
-          () => reviewRepository.countByUser('user-1'),
-        ).thenAnswer((_) async => 7);
+    testWidgets('tocar no contador navega para o próprio perfil público (lista '
+        'completa de avaliações)', (tester) async {
+      when(
+        () => reviewRepository.countByUser('user-1'),
+      ).thenAnswer((_) async => 7);
 
-        await tester.pumpWidget(
-          _wrap(profileRepository, gamificationRepository, reviewRepository),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _wrap(profileRepository, gamificationRepository, reviewRepository),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.text('7 avaliações'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('7 avaliações'));
+      await tester.pumpAndSettle();
 
-        expect(find.text('Public Profile Page user-1'), findsOneWidget);
-      },
-    );
+      expect(find.text('Public Profile Page user-1'), findsOneWidget);
+    });
   });
 
-  group(
-    'grade de fotos (rodada "perfil individual como centro", '
-    'pós-FASE 09)',
-    () {
-      testWidgets('sem fotos, não mostra a seção "Fotos"', (tester) async {
-        await tester.pumpWidget(
-          _wrap(profileRepository, gamificationRepository, reviewRepository),
-        );
-        await tester.pumpAndSettle();
+  group('grade de fotos (rodada "perfil individual como centro", '
+      'pós-FASE 09)', () {
+    testWidgets('sem fotos, não mostra a seção "Fotos"', (tester) async {
+      await tester.pumpWidget(
+        _wrap(profileRepository, gamificationRepository, reviewRepository),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.text('Fotos'), findsNothing);
-      });
+      expect(find.text('Fotos'), findsNothing);
+    });
 
-      testWidgets('com fotos, mostra a seção "Fotos" com uma miniatura '
-          'por URL', (tester) async {
-        when(() => reviewRepository.listUserPhotos('user-1')).thenAnswer(
-          (_) async => ['https://x/photo-1.jpg', 'https://x/photo-2.jpg'],
-        );
+    testWidgets('com fotos, mostra a seção "Fotos" com uma miniatura '
+        'por URL', (tester) async {
+      when(() => reviewRepository.listUserPhotos('user-1')).thenAnswer(
+        (_) async => ['https://x/photo-1.jpg', 'https://x/photo-2.jpg'],
+      );
 
-        await tester.pumpWidget(
-          _wrap(profileRepository, gamificationRepository, reviewRepository),
-        );
-        await tester.pumpAndSettle();
-        while (tester.takeException() != null) {}
+      await tester.pumpWidget(
+        _wrap(profileRepository, gamificationRepository, reviewRepository),
+      );
+      await tester.pumpAndSettle();
+      while (tester.takeException() != null) {}
 
-        expect(find.text('Fotos'), findsOneWidget);
-        expect(find.byType(Image), findsNWidgets(2));
-      });
-    },
-  );
+      expect(find.text('Fotos'), findsOneWidget);
+      expect(find.byType(Image), findsNWidgets(2));
+    });
+  });
 
   testWidgets('tocar em seguidores navega até a lista de seguidores', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrap(profileRepository, gamificationRepository, reviewRepository));
+    await tester.pumpWidget(
+      _wrap(profileRepository, gamificationRepository, reviewRepository),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('5 seguidores'));
@@ -246,7 +244,9 @@ void main() {
   testWidgets('tocar em seguindo navega até a lista de seguindo', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrap(profileRepository, gamificationRepository, reviewRepository));
+    await tester.pumpWidget(
+      _wrap(profileRepository, gamificationRepository, reviewRepository),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('2 seguindo'));
@@ -256,7 +256,9 @@ void main() {
   });
 
   testWidgets('mostra os 6 atalhos', (tester) async {
-    await tester.pumpWidget(_wrap(profileRepository, gamificationRepository, reviewRepository));
+    await tester.pumpWidget(
+      _wrap(profileRepository, gamificationRepository, reviewRepository),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Feed'), findsOneWidget);
@@ -271,7 +273,9 @@ void main() {
     'tocar no atalho de Meus Grupos navega até a rota (FASE SOCIAL 4 - '
     '"Grupos" saiu da barra principal)',
     (tester) async {
-      await tester.pumpWidget(_wrap(profileRepository, gamificationRepository, reviewRepository));
+      await tester.pumpWidget(
+        _wrap(profileRepository, gamificationRepository, reviewRepository),
+      );
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.text('Meus Grupos'));
@@ -284,7 +288,9 @@ void main() {
   );
 
   testWidgets('tocar no atalho de Favoritos navega até a rota', (tester) async {
-    await tester.pumpWidget(_wrap(profileRepository, gamificationRepository, reviewRepository));
+    await tester.pumpWidget(
+      _wrap(profileRepository, gamificationRepository, reviewRepository),
+    );
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Favoritos'));
@@ -298,7 +304,9 @@ void main() {
   testWidgets('atalho de Gamificação mostra prévia de nível/XP', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrap(profileRepository, gamificationRepository, reviewRepository));
+    await tester.pumpWidget(
+      _wrap(profileRepository, gamificationRepository, reviewRepository),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Nível 3 · 420 XP'), findsOneWidget);
@@ -307,7 +315,9 @@ void main() {
   testWidgets('tocar no atalho de Gamificação navega até a rota', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrap(profileRepository, gamificationRepository, reviewRepository));
+    await tester.pumpWidget(
+      _wrap(profileRepository, gamificationRepository, reviewRepository),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Gamificação'));

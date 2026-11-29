@@ -178,16 +178,43 @@ void main() {
     },
   );
 
-  testWidgets(
-    'mostra a quantidade de restaurantes avaliados, sem navegar ao '
-    'tocar (rodada "perfil individual como centro", pós-FASE 09)',
-    (tester) async {
+  testWidgets('mostra a quantidade de restaurantes avaliados, sem navegar ao '
+      'tocar (rodada "perfil individual como centro", pós-FASE 09)', (
+    tester,
+  ) async {
+    when(
+      () => followerRepository.isFollowing('me', 'other-1'),
+    ).thenAnswer((_) async => false);
+    when(
+      () => reviewRepository.countByUser('other-1'),
+    ).thenAnswer((_) async => 3);
+
+    await tester.pumpWidget(
+      _wrap(
+        userProfileRepository: userProfileRepository,
+        followerRepository: followerRepository,
+        reviewRepository: reviewRepository,
+        gamificationRepository: gamificationRepository,
+        groupRepository: groupRepository,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final button = tester.widget<TextButton>(
+      find.ancestor(
+        of: find.text('3 avaliações'),
+        matching: find.byType(TextButton),
+      ),
+    );
+    expect(button.onPressed, isNull);
+  });
+
+  group('grade de fotos (rodada "perfil individual como centro", '
+      'pós-FASE 09)', () {
+    testWidgets('sem fotos, não mostra a seção "Fotos"', (tester) async {
       when(
         () => followerRepository.isFollowing('me', 'other-1'),
       ).thenAnswer((_) async => false);
-      when(
-        () => reviewRepository.countByUser('other-1'),
-      ).thenAnswer((_) async => 3);
 
       await tester.pumpWidget(
         _wrap(
@@ -200,65 +227,34 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final button = tester.widget<TextButton>(
-        find.ancestor(
-          of: find.text('3 avaliações'),
-          matching: find.byType(TextButton),
+      expect(find.text('Fotos'), findsNothing);
+    });
+
+    testWidgets('com fotos, mostra a seção "Fotos" com uma miniatura '
+        'por URL', (tester) async {
+      when(
+        () => followerRepository.isFollowing('me', 'other-1'),
+      ).thenAnswer((_) async => false);
+      when(() => reviewRepository.listUserPhotos('other-1')).thenAnswer(
+        (_) async => ['https://x/photo-1.jpg', 'https://x/photo-2.jpg'],
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          userProfileRepository: userProfileRepository,
+          followerRepository: followerRepository,
+          reviewRepository: reviewRepository,
+          gamificationRepository: gamificationRepository,
+          groupRepository: groupRepository,
         ),
       );
-      expect(button.onPressed, isNull);
-    },
-  );
+      await tester.pumpAndSettle();
+      while (tester.takeException() != null) {}
 
-  group(
-    'grade de fotos (rodada "perfil individual como centro", '
-    'pós-FASE 09)',
-    () {
-      testWidgets('sem fotos, não mostra a seção "Fotos"', (tester) async {
-        when(
-          () => followerRepository.isFollowing('me', 'other-1'),
-        ).thenAnswer((_) async => false);
-
-        await tester.pumpWidget(
-          _wrap(
-            userProfileRepository: userProfileRepository,
-            followerRepository: followerRepository,
-            reviewRepository: reviewRepository,
-            gamificationRepository: gamificationRepository,
-            groupRepository: groupRepository,
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('Fotos'), findsNothing);
-      });
-
-      testWidgets('com fotos, mostra a seção "Fotos" com uma miniatura '
-          'por URL', (tester) async {
-        when(
-          () => followerRepository.isFollowing('me', 'other-1'),
-        ).thenAnswer((_) async => false);
-        when(() => reviewRepository.listUserPhotos('other-1')).thenAnswer(
-          (_) async => ['https://x/photo-1.jpg', 'https://x/photo-2.jpg'],
-        );
-
-        await tester.pumpWidget(
-          _wrap(
-            userProfileRepository: userProfileRepository,
-            followerRepository: followerRepository,
-            reviewRepository: reviewRepository,
-            gamificationRepository: gamificationRepository,
-            groupRepository: groupRepository,
-          ),
-        );
-        await tester.pumpAndSettle();
-        while (tester.takeException() != null) {}
-
-        expect(find.text('Fotos'), findsOneWidget);
-        expect(find.byType(Image), findsNWidgets(2));
-      });
-    },
-  );
+      expect(find.text('Fotos'), findsOneWidget);
+      expect(find.byType(Image), findsNWidgets(2));
+    });
+  });
 
   testWidgets('sem username não mostra "@null"', (tester) async {
     when(

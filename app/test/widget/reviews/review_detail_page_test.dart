@@ -235,9 +235,9 @@ void main() {
     testWidgets(
       'avaliação parcialmente preenchida é tratada como sem critérios',
       (tester) async {
-        when(() => repository.getById('rv-1')).thenAnswer(
-          (_) async => _review(foodScore: 4.0, serviceScore: 4.0),
-        );
+        when(
+          () => repository.getById('rv-1'),
+        ).thenAnswer((_) async => _review(foodScore: 4.0, serviceScore: 4.0));
         when(
           () => repository.listPhotoUrls('rv-1'),
         ).thenAnswer((_) async => <String>[]);

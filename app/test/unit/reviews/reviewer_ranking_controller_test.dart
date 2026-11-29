@@ -159,7 +159,8 @@ void main() {
     await notifier.loadNextPage(); // página 2 falha
 
     expect(
-      (container.read(reviewerRankingControllerProvider) as ReviewerRankingLoaded)
+      (container.read(reviewerRankingControllerProvider)
+              as ReviewerRankingLoaded)
           .result
           .items
           .map((e) => e.userId),
