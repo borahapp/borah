@@ -1,6 +1,6 @@
 # Política de Privacidade do BORAH
 
-*Última atualização: [DATA A DEFINIR]*
+*Última atualização: 29 de novembro de 2026*
 
 ## 1. Quem trata os seus dados
 

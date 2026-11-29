@@ -1,6 +1,6 @@
 # Termos de Uso do BORAH
 
-*Última atualização: [DATA A DEFINIR]*
+*Última atualização: 29 de novembro de 2026*
 
 ## 1. Objeto
 
