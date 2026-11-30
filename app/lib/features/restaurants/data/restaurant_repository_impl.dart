@@ -261,6 +261,40 @@ class RestaurantRepositoryImpl implements RestaurantRepository {
     );
   }
 
+  @override
+  Future<void> checkIn({
+    required String restaurantId,
+    required double latitude,
+    required double longitude,
+  }) {
+    return _guard(
+      () => _datasource.checkIn(
+        restaurantId: restaurantId,
+        latitude: latitude,
+        longitude: longitude,
+      ),
+    );
+  }
+
+  @override
+  Future<bool> hasCheckedIn({
+    required String userId,
+    required String restaurantId,
+  }) {
+    return _guard(
+      () =>
+          _datasource.hasCheckedIn(userId: userId, restaurantId: restaurantId),
+    );
+  }
+
+  @override
+  Future<List<Restaurant>> suggestFollowed({int limit = 10}) {
+    return _guard(() async {
+      final rows = await _datasource.suggestFollowed(limit: limit);
+      return rows.map(_mapRow).toList();
+    });
+  }
+
   NearbyRestaurant _mapNearbyRow(Map<String, dynamic> row) {
     return NearbyRestaurant(
       restaurantId: row['restaurant_id'] as String,

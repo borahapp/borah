@@ -23,10 +23,12 @@ import '../../../social/presentation/widgets/person_list_tile.dart';
 import '../../../users/domain/user_profile.dart';
 import '../../application/discovery_controller.dart';
 import '../../application/featured_groups_controller.dart';
+import '../../application/followed_suggestions_controller.dart';
 import '../../application/nearby_restaurants_controller.dart';
 import '../../application/search_controller.dart';
 import '../states/discovery_status.dart';
 import '../states/featured_groups_status.dart';
+import '../states/followed_suggestions_status.dart';
 import '../states/nearby_restaurants_status.dart';
 import '../states/search_status.dart';
 
@@ -73,6 +75,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       }
       ref.read(featuredGroupsControllerProvider.notifier).load();
       ref.read(nearbyRestaurantsControllerProvider.notifier).load();
+      ref.read(followedSuggestionsControllerProvider.notifier).load();
     });
   }
 
@@ -153,6 +156,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     final discoveryStatus = ref.watch(discoveryControllerProvider);
     final featuredGroupsStatus = ref.watch(featuredGroupsControllerProvider);
     final nearbyStatus = ref.watch(nearbyRestaurantsControllerProvider);
+    final followedSuggestionsStatus = ref.watch(
+      followedSuggestionsControllerProvider,
+    );
     final currentUserId = ref.watch(currentUserIdProvider);
 
     ref.listen<SearchStatus>(searchControllerProvider, (previous, next) {
@@ -182,6 +188,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   discoveryStatus: discoveryStatus,
                   featuredGroupsStatus: featuredGroupsStatus,
                   nearbyStatus: nearbyStatus,
+                  followedSuggestionsStatus: followedSuggestionsStatus,
                   currentUserId: currentUserId,
                   followingIds: _followingIds,
                   myGroupIds: _myGroupIds,
@@ -234,6 +241,7 @@ class _ExploreView extends StatelessWidget {
     required this.discoveryStatus,
     required this.featuredGroupsStatus,
     required this.nearbyStatus,
+    required this.followedSuggestionsStatus,
     required this.currentUserId,
     required this.followingIds,
     required this.myGroupIds,
@@ -246,6 +254,7 @@ class _ExploreView extends StatelessWidget {
   final DiscoveryStatus discoveryStatus;
   final FeaturedGroupsStatus featuredGroupsStatus;
   final NearbyRestaurantsStatus nearbyStatus;
+  final FollowedSuggestionsStatus followedSuggestionsStatus;
   final String? currentUserId;
   final Set<String> followingIds;
   final Set<String> myGroupIds;
@@ -269,6 +278,12 @@ class _ExploreView extends StatelessWidget {
           child: SectionHeader(title: 'Perto de você'),
         ),
         _NearbyRestaurantsSection(status: nearbyStatus, onRetry: onRetryNearby),
+        const SizedBox(height: AppSpacing.lg),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: SectionHeader(title: 'Sugestões da galera'),
+        ),
+        _FollowedSuggestionsSection(status: followedSuggestionsStatus),
         const SizedBox(height: AppSpacing.lg),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -472,6 +487,63 @@ class _NearbyRetry extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// "Sugestões da galera" (Item I) - diferente de "Perto de você", falha
+/// aqui degrada silenciosamente (mesmo espírito de "Você pode conhecer"/
+/// "Grupos em destaque") - não é uma situação acionável pelo usuário como
+/// localização negada, então sem botão de retry.
+class _FollowedSuggestionsSection extends StatelessWidget {
+  const _FollowedSuggestionsSection({required this.status});
+
+  final FollowedSuggestionsStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (status) {
+      FollowedSuggestionsInitial() ||
+      FollowedSuggestionsLoading() => const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Center(
+          key: ValueKey('followed-loading'),
+          child: LoadingIndicator(size: 28),
+        ),
+      ),
+      FollowedSuggestionsEmpty() => const Padding(
+        key: ValueKey('followed-empty'),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+        child: Text(
+          'Nenhuma sugestão por enquanto - siga mais pessoas ou volte '
+          'depois que elas avaliarem alguns restaurantes.',
+        ),
+      ),
+      FollowedSuggestionsError(:final message) => Padding(
+        key: const ValueKey('followed-error'),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+        child: Text(message),
+      ),
+      FollowedSuggestionsLoaded(:final restaurants) => Column(
+        key: const ValueKey('followed-loaded'),
+        children: [
+          for (final restaurant in restaurants)
+            RestaurantCard(
+              name: restaurant.name,
+              category: restaurant.category,
+              city: restaurant.city,
+              rating: restaurant.averageRating,
+              reviewCount: restaurant.totalReviews,
+              onTap: () => context.push('/restaurants/${restaurant.id}'),
+            ),
+        ],
+      ),
+    };
   }
 }
 

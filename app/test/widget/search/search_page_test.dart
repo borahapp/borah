@@ -195,6 +195,9 @@ void main() {
     when(
       () => groupRepository.listMyGroupIds('me'),
     ).thenAnswer((_) async => {});
+    when(
+      () => restaurantRepository.suggestFollowed(limit: any(named: 'limit')),
+    ).thenAnswer((_) async => []);
   });
 
   testWidgets(
@@ -779,6 +782,69 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group('Sugestões da galera (Item I)', () {
+    testWidgets('com sugestões, mostra os restaurantes', (tester) async {
+      when(
+        () => restaurantRepository.suggestFollowed(limit: any(named: 'limit')),
+      ).thenAnswer((_) async => [_restaurant()]);
+
+      await tester.pumpWidget(
+        _wrap(
+          followerRepository,
+          groupRepository,
+          restaurantRepository,
+          discoveryRepository,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cantina Bella'), findsOneWidget);
+    });
+
+    testWidgets('sem sugestões, mostra a mensagem vazia', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          followerRepository,
+          groupRepository,
+          restaurantRepository,
+          discoveryRepository,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Nenhuma sugestão por enquanto - siga mais pessoas ou volte '
+          'depois que elas avaliarem alguns restaurantes.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tocar num restaurante sugerido navega até o restaurante', (
+      tester,
+    ) async {
+      when(
+        () => restaurantRepository.suggestFollowed(limit: any(named: 'limit')),
+      ).thenAnswer((_) async => [_restaurant()]);
+
+      await tester.pumpWidget(
+        _wrap(
+          followerRepository,
+          groupRepository,
+          restaurantRepository,
+          discoveryRepository,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Cantina Bella'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Restaurant Page'), findsOneWidget);
     });
   });
 }

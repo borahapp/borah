@@ -188,4 +188,41 @@ class RestaurantRemoteDatasource {
     );
     return List<Map<String, dynamic>>.from(rows as List);
   }
+
+  Future<void> checkIn({
+    required String restaurantId,
+    required double latitude,
+    required double longitude,
+  }) {
+    return _client.rpc(
+      'create_check_in',
+      params: {
+        'p_restaurant_id': restaurantId,
+        'p_lat': latitude,
+        'p_lng': longitude,
+      },
+    );
+  }
+
+  Future<bool> hasCheckedIn({
+    required String userId,
+    required String restaurantId,
+  }) async {
+    final rows = await _client
+        .from('check_ins')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('restaurant_id', restaurantId);
+    return List<Map<String, dynamic>>.from(rows).isNotEmpty;
+  }
+
+  Future<List<Map<String, dynamic>>> suggestFollowed({
+    required int limit,
+  }) async {
+    final rows = await _client.rpc(
+      'suggest_followed_restaurants',
+      params: {'p_limit': limit},
+    );
+    return List<Map<String, dynamic>>.from(rows as List);
+  }
 }

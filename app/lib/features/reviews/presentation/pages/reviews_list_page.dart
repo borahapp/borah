@@ -10,9 +10,11 @@ import '../../../../design_system/components/feedback/error_state.dart';
 import '../../../../design_system/components/feedback/loading_indicator.dart';
 import '../../../../design_system/components/navigation/app_top_bar.dart';
 import '../../../authentication/application/auth_controller.dart';
+import '../../application/check_in_controller.dart';
 import '../../application/review_detail_controller.dart';
 import '../../application/reviews_controller.dart';
 import '../../domain/review.dart';
+import '../states/check_in_status.dart';
 import '../states/reviews_status.dart';
 import '../widgets/review_summary_tile.dart';
 
@@ -37,6 +39,12 @@ class _ReviewsListPageState extends ConsumerState<ReviewsListPage> {
       ref
           .read(reviewsControllerProvider.notifier)
           .loadForRestaurant(widget.restaurantId);
+      final userId = ref.read(currentUserIdProvider);
+      if (userId != null) {
+        ref
+            .read(checkInControllerProvider.notifier)
+            .load(restaurantId: widget.restaurantId, userId: userId);
+      }
     });
     _scrollController.addListener(_onScroll);
   }
@@ -95,25 +103,51 @@ class _ReviewsListPageState extends ConsumerState<ReviewsListPage> {
     final status = ref.watch(reviewsControllerProvider);
     final currentUserId = ref.watch(currentUserIdProvider);
     final myReview = _findMyReview(status, currentUserId);
+    final checkInStatus = ref.watch(checkInControllerProvider);
+
+    ref.listen<CheckInStatus>(checkInControllerProvider, (previous, next) {
+      if (next is CheckInDenied) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.message)));
+      }
+    });
 
     return Scaffold(
       appBar: AppTopBar(
         title: 'Avaliações',
         actions: [
-          if (myReview == null)
-            AppIconButton(
-              icon: Icons.add,
-              tooltip: 'Avaliar restaurante',
-              onPressed: () => context.push(
-                '/restaurants/${widget.restaurantId}/reviews/new',
-              ),
-            )
-          else
+          if (myReview != null)
             AppIconButton(
               icon: Icons.edit,
               tooltip: 'Editar minha avaliação',
               onPressed: () => _editMyReview(myReview, currentUserId!),
-            ),
+            )
+          else
+            switch (checkInStatus) {
+              CheckInLoading() || CheckInSubmitting() => const Padding(
+                padding: EdgeInsets.all(12),
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+              CheckInNeeded() || CheckInDenied() => AppIconButton(
+                icon: Icons.location_on_outlined,
+                tooltip: 'Fazer check-in para avaliar',
+                onPressed: () => ref
+                    .read(checkInControllerProvider.notifier)
+                    .checkIn(widget.restaurantId),
+              ),
+              CheckInNotNeeded() || CheckInGranted() => AppIconButton(
+                icon: Icons.add,
+                tooltip: 'Avaliar restaurante',
+                onPressed: () => context.push(
+                  '/restaurants/${widget.restaurantId}/reviews/new',
+                ),
+              ),
+            },
         ],
       ),
       body: AppAnimatedSwitcher(

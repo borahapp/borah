@@ -104,4 +104,31 @@ abstract interface class RestaurantRepository {
     double radiusKm = 20,
     int limit = 10,
   });
+
+  /// Item H (check-in por localização) - registra o check-in via RPC
+  /// `create_check_in`, que valida no servidor que [latitude]/[longitude]
+  /// estão a no máximo 150m do restaurante antes de aceitar. Lança
+  /// [RestaurantRepositoryException] com a mensagem exata levantada pela
+  /// função (restaurante não exige check-in / sem localização cadastrada /
+  /// longe demais).
+  Future<void> checkIn({
+    required String restaurantId,
+    required double latitude,
+    required double longitude,
+  });
+
+  /// Item H - só restaurantes com `google_place_id` exigem check-in para
+  /// avaliar (ver RLS de `reviews_insert_own`); para os demais, a UI nunca
+  /// precisa chamar este método.
+  Future<bool> hasCheckedIn({
+    required String userId,
+    required String restaurantId,
+  });
+
+  /// Item I - "Sugestões da galera" (Explorar): restaurantes favoritados
+  /// ou avaliados por quem o usuário atual segue, excluindo o que ele
+  /// mesmo já favoritou/avaliou. Via RPC `suggest_followed_restaurants` -
+  /// mesmo padrão de `suggestForGroup`, resolve o grafo social inteiro no
+  /// banco (nunca recebe a lista de quem o usuário segue como parâmetro).
+  Future<List<Restaurant>> suggestFollowed({int limit = 10});
 }
